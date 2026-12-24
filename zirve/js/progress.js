@@ -18,6 +18,8 @@ const ACH=[
  ['deniz','🌊','Denizlerin Kralı','25 inci topla',25,()=>S().st.inci,200,'Denizlerin Kralı'],
  ['servet','💰','Servet','Aynı anda 5000 altının olsun',5000,()=>S().coins,300,'Zengin'],
  ['yaris','🏁','Yarışçı','3 yarış kazan',3,()=>S().st.race,200,'Yarışçı'],
+ ['boya','🎯','Boya Ustası','3 paintball maçı kazan',3,()=>S().st.pb,250,'Boya Ustası'],
+ ['bayrak','🚩','Bayrak Avcısı','10 bayrak getir',10,()=>S().st.pbf,250,'Bayrak Avcısı'],
  ['surucu','🚗','Büyük Kâşif','Araç ya da atla 5000 m git',5000,()=>S().st.drive,200,'Kâşif'],
  ['arkadas','🤝','Arkadaş Canlısı','Arkadaşlarla 10 dakika oyna',600,()=>S().st.birlikte,150,'Dost'],
  ['sv10','⭐','Seviye 10','10. seviyeye ulaş',10,()=>S().lvl,150,'Deneyimli'],
@@ -31,7 +33,7 @@ function add(n){const s=S();if(s.lvl>=MAXL)return;s.xp+=Math.max(0,n)||0;let up=
  if(up){Z.pop('Seviye '+s.lvl+'!');Z.toast('Seviye '+s.lvl+'! +1 yetenek puanı, +'+20*up+' altın');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>Z.beep(f,.18,'triangle'),i*90));Z.sparkle(P.center.clone(),0xffd86a,40,4,1);P.hp=P.max;P.en=P.enMax;Z.save()}hud()}
 function hud(){const s=S();$('lvn').textContent=s.lvl;$('lvx').style.width=(s.lvl>=MAXL?100:Math.min(100,s.xp/need(s.lvl)*100))+'%';$('lvp').style.display=pts()>0?'':'none';$('lblv').textContent='Sv '+s.lvl;const left=Math.max(0,Math.ceil(Z.H-P.pos.y));$('kalan').textContent=left?'🏔 '+left+' m':'🏔 zirve'}
 // deneyim kaynakları: saniyede bir sayaç farkına bakılır
-let pv=null;const snapS=()=>({tot:tot(),boss:num(S().st.boss),cp:S().cp,wins:num(S().wins),mis:S().mis.length,g:num(S().st.race)+num(S().st.surv)+num(S().st.park),inci:num(S().st.inci),drive:num(S().st.drive)});
+let pv=null;const snapS=()=>({tot:tot(),boss:num(S().st.boss),cp:S().cp,wins:num(S().wins),mis:S().mis.length,g:num(S().st.race)+num(S().st.surv)+num(S().st.park)+num(S().st.pb),inci:num(S().st.inci),drive:num(S().st.drive)});
 let climb=0,ly=P.y,seen={};
 function tick(){
  if(!Z.running)return;const n=snapS();if(pv){const d=k=>Math.max(0,n[k]-pv[k]);let x=d('tot')*3+d('boss')*150+(d('cp')>0?15:0)+d('wins')*500+d('mis')*80+d('g')*100+d('inci')*5+d('drive')*.05;

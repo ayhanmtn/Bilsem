@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 const ROOT='zirvetirmanis/v2/',URLS=window.ZNET_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
-const FAST=['x','y','z','ry','md','st','ch','ph','vs','va','vf','jt','wg'],MAX_PEERS=24;
+const FAST=['x','y','z','ry','md','st','ch','ph','vs','va','vf','jt','wg','bt'],MAX_PEERS=24;
 const enc=new TextEncoder(),dec=new TextDecoder();
 const hexs=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>(x%36).toString(36)).join('');
@@ -50,7 +50,7 @@ async function join(o){
   if(dead||!m||typeof m.i!=='string'||m.i===id||m.i.length>14||typeof m.q!=='number')return;stats.in++;
   let p=peers.get(m.i);
   if(m.t==='e'){if(!p||typeof m.n!=='string')return;const k=m.i+':'+m.q;if(seen.has(k))return;seen.add(k);if(seen.size>400)seen.delete(seen.values().next().value);
-   const now=Date.now();p.ev=p.ev.filter(x=>now-x<5000);if(p.ev.length>=8)return;p.ev.push(now);(handlers.get(m.n)||[]).forEach(f=>{try{f(m.d,p.pub)}catch(e){}});return}
+   const now=Date.now();p.ev=p.ev.filter(x=>now-x<5000);if(/^p[a-z]$/.test(m.n)){p.pv=(p.pv||[]).filter(x=>now-x<5000);if(p.pv.length>=140)return;p.pv.push(now)}else{if(p.ev.length>=8)return;p.ev.push(now)}(handlers.get(m.n)||[]).forEach(f=>{try{f(m.d,p.pub)}catch(e){}});return}
   if(!Array.isArray(m.f))return;
   if(!p){if(!m.s||peers.size>=MAX_PEERS)return;p={q:-1,ev:[],slow:{},pub:{peer:m.i,isMe:false,sameTab:false,kind:'viewer',presence:{}}};peers.set(m.i,p);setTimeout(()=>{needFull=true},Math.random()*300)}
   p.last=Date.now();p.b=m.b|0;if(m.q<=p.q)return;p.q=m.q;

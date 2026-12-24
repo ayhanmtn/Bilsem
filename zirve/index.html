@@ -239,7 +239,7 @@ body.driving #power{display:none}
 @media (orientation:portrait){#hud{right:104px}#pop{left:50%;top:56%}#spd{bottom:calc(150px + env(safe-area-inset-bottom))}}
 @media (orientation:landscape) and (max-height:560px){#boss{top:calc(34px + env(safe-area-inset-top))}#bossn{font-size:15px}#bossh{font-size:14px}#bossb i{width:18px;height:10px}body.bossing #toast{bottom:calc(66px + env(safe-area-inset-bottom));font-size:13px}#spd{width:104px;height:104px;bottom:calc(6px + env(safe-area-inset-bottom))}#pop{font-size:17px}}
 </style>
-<link rel="stylesheet" href="css/ek.css?v=3">
+<link rel="stylesheet" href="css/ek.css?v=4">
 <div id="game"></div>
 <div id="hud">
   <button class="pill" id="lvpill" aria-label="Karakterim">Sv <span id="lvn">1</span><div class="bar"><i id="lvx"></i></div><span id="lvp">+</span></button>
@@ -315,6 +315,14 @@ body.driving #power{display:none}
 <button id="gearb" aria-label="Ayarlar">⚙️</button>
 <button id="sosb" aria-label="Arkadaşlar ve sohbet">💬<span id="sosn" style="display:none"></span></button>
 <div id="feed" aria-live="polite"></div>
+<div id="pbhud"><button id="pbscore" aria-label="Sonuç tablosu"><span class="sa"><i id="pbfa">🚩</i> Sarı <b id="pba">0</b></span><span id="pbt">–</span><span class="kr"><b id="pbk">0</b> Kırmızı <i id="pbfk">🚩</i></span></button><div id="pbmsg"></div><button id="pbbot" class="sbtn">🤖 Robotlarla başla</button></div>
+<div id="pbx" aria-hidden="true"></div><div id="pbhit" aria-hidden="true">✕</div>
+<div id="pbme"><span>❤ <b id="pbhp">100</b>%</span><span>🎨 <b id="pbam">100</b></span></div>
+<button id="pbfire" aria-label="Ateş et">🎨</button><button id="pbammo" class="sbtn">+50 mermi ● 25</button><button id="pbleave" aria-label="Maçtan çık">Çık</button>
+<div id="pbtab"><h2 id="pbth">Sonuç tablosu</h2><div class="pbc"><div><h3 class="sa">Sarı takım</h3><div id="pbl0"></div></div><div><h3 class="kr">Kırmızı takım</h3><div id="pbl1"></div></div></div></div>
+<div class="ov" id="pbov"><div class="card"><h2>🎯 Paintball: Bayrak Kapmaca</h2><p>Rakip üsteki bayrağı kap, kendi üssüne getir. <b>3 bayrak getiren takım kazanır.</b></p>
+ <h3>Takımını seç</h3><div class="two" id="pbteams"></div><h3>Silahını seç</h3><div id="pbguns"></div>
+ <p id="pbcoin"></p><div id="pbbtn"><button class="big" id="pbok">Sahaya gir ● 250</button> <button class="big alt" id="pbno">Vazgeç</button></div></div></div>
 <div id="sosyal"><div class="stabs"><button data-t="sohbet">Sohbet</button><button data-t="kisi">Oyuncular</button><button data-t="oda">Oda</button><button id="sosx" aria-label="Kapat">✕</button></div>
  <div class="st" data-s="sohbet"><div id="slog"></div><div class="sq" id="semo"></div><div class="sq" id="squick"></div><form id="sform"><input id="stxt" maxlength="120" autocomplete="off" aria-label="Mesaj" enterkeyhint="send"><button class="sbtn">Gönder</button></form></div>
  <div class="st" data-s="kisi"><div class="scr" id="splist"></div></div>
@@ -334,7 +342,7 @@ body.driving #power{display:none}
   <h2>Çanta</h2>
   <p>Tavuk, tüy ve yumurtaları mağazada <b>Takas</b> bölümünde enerji içeceğine çevir.</p>
   <div id="invlist"></div>
-  <button class="big" id="misbtn">Görevler</button> <button class="big" id="tpbtn">Pazara ışınlan ● 5</button> <button class="big alt" id="invclose">Kapat</button>
+  <button class="big" id="misbtn">Görevler</button> <button class="big" id="pbgo">🎯 Paintball'a ışınlan</button> <button class="big" id="tpbtn">Pazara ışınlan ● 5</button> <button class="big alt" id="invclose">Kapat</button>
 </div></div>
 
 <div class="ov" id="sellov"><div class="card">
@@ -376,14 +384,15 @@ body.driving #power{display:none}
 window.__err=function(t){var c=document.getElementById('msg');if(!c)return;document.getElementById('msgt').textContent='Bir sorun çıktı';document.getElementById('msgp').textContent=t;document.getElementById('msgb').textContent='Yeniden yükle';document.getElementById('msgb').onclick=function(){location.reload()};c.classList.add('show')};
 window.addEventListener('error',function(e){window.__err('Hata: '+(e.message||'bilinmiyor')+' (satır '+(e.lineno||'?')+')')});
 </script>
-<script src="js/vendor/mqtt.min.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/vendor/three.min.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/save.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/net.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/game.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/progress.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/lobby.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
-<script src="js/controls.js?v=3" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/vendor/mqtt.min.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/vendor/three.min.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/save.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/net.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/game.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/progress.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/lobby.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/paintball.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
+<script src="js/controls.js?v=4" onerror="window.__err('Oyun dosyası yüklenemedi. İnternetini kontrol edip sayfayı yenile.')"></script>
 
 </body>
 </html>
