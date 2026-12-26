@@ -1443,7 +1443,7 @@ function useAbil(id){if(PB.on)return;if(!running||paused||!P.alive||P.mode==='do
  if(id==='jet'){if(P.jetOn){P.jetOn=false;return}if(P.fuel<.5){toast('Jet yakıtı bitti, biraz bekle');return}
   if(P.mode==='tree'){P.mode='air';P.atStop=-1;P.h=P.a;P.pos.x+=Math.cos(P.a)*.8;P.pos.z+=Math.sin(P.a)*.8;P.vel.set(Math.cos(P.a)*3,2,Math.sin(P.a)*3);jumpAt=performance.now()}
   else if(P.mode==='ground'){P.mode='air';P.pos.y+=.05;P.vel.set(0,3,0);jumpAt=performance.now()}
-  P.chute=false;P.wing=false;P.jetOn=true;beep(160,.5,'sawtooth',.05)}}
+  P.chute=false;P.wing=false;P.jetOn=true;P.att=.3;if(!P.jHint){P.jHint=1;toast(flyHint(true))}beep(160,.5,'sawtooth',.05)}}
 $('abil').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(b)useAbil(b.dataset.ab)});
 $('abil').addEventListener('touchstart',e=>{const b=e.target.closest('[data-ab]');if(b){e.preventDefault();useAbil(b.dataset.ab)}},{passive:false});
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.repeat)return;if(e.code==='KeyJ')useAbil('jet');if(e.code==='KeyH')useAbil('hook');if(e.code==='KeyK')useAbil('shield')});
@@ -1879,7 +1879,7 @@ function act(){
   jumpAt=performance.now();P.vel.copy(out).multiplyScalar(6.5).add(new V3(0,5,0));beep(520,.1,'triangle');return}
  if(P.mode==='air'){if(canGrab()){grabTree(P.pos.y);beep(700,.08,'triangle');toast('Tutundun!');return}
   if(own('wings')&&!P.dbl&&!P.chute&&!P.jetOn){P.dbl=true;P.vel.y=9;beep(700,.1,'triangle');sparkle(P.pos.clone(),0xffd86a,16,2,.6);return}
-  if((own('wingsuit')||own('wings'))&&!P.wing&&!P.chute&&!P.jetOn){P.wing=true;beep(260,.3,'sine',.05);toast(own('wings')?'Altın kanatlarla süzülüyorsun':'Wingsuit açık! ▲ ile dal, ◀ ▶ ile dön');return}
+  if((own('wingsuit')||own('wings'))&&!P.wing&&!P.chute&&!P.jetOn){P.wing=true;beep(260,.3,'sine',.05);P.att=null;toast(flyHint(false));return}
   if(!P.chute){P.chute=true;P.wing=false;P.jetOn=false;P.chuteK=0;beep(300,.2,'triangle')}return}
  if(P.mode==='swim'){if(P.dive)P.dive=false;else if(P.deep){if(P.en<12){toast('Nefeslen, enerjin az');return}P.dive=true;beep(260,.3,'sine',.06);toast('Daldın! İncileri topla')}return}
  if(P.mode==='ex'){endEx();return}
@@ -1969,10 +1969,10 @@ function poseFree(dt){
    sr(lm.legL.hp,0,0,-.04);sr(lm.legR.hp,0,0,.04);sr(lm.legL.kn,.04,0,0);sr(lm.legR.kn,.04,0,0);
   }
  }else if(P.wing&&!own('wings')){
-  player.rotation.x=1.3;player.rotation.z=(P.turn||0)*.6;sr(u.body,0,0,0);sr(u.head,-.9,0,0);
-  sr(lm.armL.sh,Math.PI-.05,0,.55);sr(lm.armR.sh,Math.PI+.05,0,-.55);sr(lm.armL.el,0,0,0);sr(lm.armR.el,0,0,0);sr(lm.legL.hp,0,0,-.28);sr(lm.legR.hp,0,0,.28);sr(lm.legL.kn,0,0,0);sr(lm.legR.kn,0,0,0);
+  const f=P.fl||{g:-.2,V:15},w=f.st?Math.sin(t*17):0;P.att=(P.att==null?-.2:P.att)+((f.g+(f.V<14?(14-f.V)*.035:0))-(P.att==null?-.2:P.att))*(1-Math.exp(-dt*9));player.rotation.x=Math.PI/2-P.att;player.rotation.z=(P.turn||0)*.6+w*.22;sr(u.body,0,0,0);sr(u.head,-.75+P.att*.35,0,0);
+  {const n=.62-.34*Math.max(0,P.pit||0);sr(lm.armL.sh,Math.PI-.05+w*.5,0,n);sr(lm.armR.sh,Math.PI+.05-w*.5,0,-n)}sr(lm.armL.el,0,0,0);sr(lm.armR.el,0,0,0);sr(lm.legL.hp,0,0,-.28);sr(lm.legR.hp,0,0,.28);sr(lm.legL.kn,0,0,0);sr(lm.legR.kn,0,0,0);
  }else if(P.jetOn){
-  player.rotation.z=0;sr(u.body,.15,0,0);sr(u.head,-.3,0,0);sr(lm.armL.sh,.5,0,.45);sr(lm.armR.sh,.5,0,-.45);sr(lm.armL.el,.4,0,0);sr(lm.armR.el,.4,0,0);sr(lm.legL.hp,.1,0,-.06);sr(lm.legR.hp,.1,0,.06);sr(lm.legL.kn,.3,0,0);sr(lm.legR.kn,.3,0,0);
+  {const f=P.fl||{g:.2},d=Math.max(0,P.pit||0);P.att=(P.att||0)+((d>0?.3+(Math.PI/2-f.g-.3)*Math.min(1,d*1.3):.3+.3*(P.pit||0))-(P.att||0))*(1-Math.exp(-dt*7));player.rotation.x=P.att;player.rotation.z=(P.turn||0)*.4}sr(u.body,.08,0,0);sr(u.head,-.3-Math.max(0,P.att-.4)*.35,0,0);sr(lm.armL.sh,.5,0,.45);sr(lm.armR.sh,.5,0,-.45);sr(lm.armL.el,.4,0,0);sr(lm.armR.el,.4,0,0);sr(lm.legL.hp,.1,0,-.06);sr(lm.legR.hp,.1,0,.06);sr(lm.legL.kn,.3,0,0);sr(lm.legR.kn,.3,0,0);
  }else if(P.chute){
   P.phase+=dt*2.5;const s=Math.sin(P.phase);
   player.rotation.z=s*.06;sr(u.body,.05,0,0);sr(u.head,-.25,Math.sin(t*.6)*.4,0);
@@ -1980,7 +1980,7 @@ function poseFree(dt){
   sr(lm.legL.hp,-.25+s*.2,0,-.05);sr(lm.legR.hp,-.15-s*.2,0,.05);sr(lm.legL.kn,.45-s*.15,0,0);sr(lm.legR.kn,.35+s*.15,0,0);
  }else{
   P.phase+=dt*5;const s=Math.sin(P.phase),up=P.vel.y>0;
-  player.rotation.z=P.wing?(P.turn||0)*.45:0;
+  if(P.wing&&P.fl){const f=P.fl;P.att=(P.att==null?-.2:P.att)+(f.g-(P.att==null?-.2:P.att))*(1-Math.exp(-dt*9));player.rotation.x=1-P.att*1.05;player.rotation.z=(P.turn||0)*.5+(f.st?Math.sin(t*17)*.22:0)}else player.rotation.z=0;
   if(up){sr(u.body,-.1,0,0);sr(u.head,-.3,0,0);sr(lm.armL.sh,.3,0,.5);sr(lm.armR.sh,.3,0,-.5);sr(lm.armL.el,.2,0,0);sr(lm.armR.el,.2,0,0);
    sr(lm.legL.hp,-.3,0,-.08);sr(lm.legR.hp,-.1,0,.08);sr(lm.legL.kn,.7,0,0);sr(lm.legR.kn,.3,0,0)}
   else{sr(u.body,.3,0,0);sr(u.head,-.2,0,0);sr(lm.armL.sh,.4+s*.25,0,1.45);sr(lm.armR.sh,.4-s*.25,0,-1.45);sr(lm.armL.el,.35,0,0);sr(lm.armR.el,.35,0,0);
@@ -2029,10 +2029,34 @@ const JOY={en:false,on:false,x:0,y:0,mag:0,run:false,shift:false};let joyK=false
 function joyTurn(dt){const pv=P.pos,ca=Math.atan2(pv.z-camera.position.z,pv.x-camera.position.x),d=angDiff(ca+Math.atan2(JOY.x,JOY.y),P.h)*(1-Math.exp(-dt*12));P.h+=d;CAM.yaw=angDiff(CAM.yaw+d,0);if(JOY.y>.2&&!CAM.ptrs.size)CAM.yaw*=Math.exp(-dt*.9);return JOY.mag}
 // wingsuit yönlendirmesi: joystick ne kadar itilirse o kadar döner; tuşlarda da dönüş yumuşak başlar ve biter
 const wingAxis=v=>{const a=Math.min(1,Math.max(0,(Math.abs(v)-.06)/.94));return Math.sign(v)*(a*.45+a*a*.55)};
-function wingSteer(dt,fr){const j=JOY.en&&JOY.mag>0;
- const tx=fr?0:j?wingAxis(JOY.x):(K.right?1:0)-(K.left?1:0),td=fr?0:j?wingAxis(Math.max(0,JOY.y)):K.up?1:0;
- P.turn=(P.turn||0)+(tx-(P.turn||0))*(1-Math.exp(-dt*6));P.diveK=(P.diveK||0)+(td-(P.diveK||0))*(1-Math.exp(-dt*4));P.h+=1.7*P.turn*dt}
-function joyMap(dt){if(P.mode!=='air'||!P.wing){P.turn=0;P.diveK=0}if(!JOY.en)return;const free=P.mode==='ground'||P.mode==='swim'||(P.mode==='air'&&!P.chute&&!P.wing&&!P.jetOn);
+// P.turn: dönüş, P.pit: burun (+ aşağı, - yukarı). İkisi de yumuşatılır
+function flySteer(dt,fr,rate,ctl){const j=JOY.en&&JOY.mag>0;
+ const tx=fr?0:j?wingAxis(JOY.x):(K.right?1:0)-(K.left?1:0),ty=(fr?0:j?wingAxis(JOY.y):(K.up?1:0)-(K.down?1:0))*(S.set.finv?-1:1);
+ P.turn=(P.turn||0)+(tx-(P.turn||0))*(1-Math.exp(-dt*6));P.pit=(P.pit||0)+(ty-(P.pit||0))*(1-Math.exp(-dt*5));P.h+=rate*ctl*P.turn*dt}
+const flying=()=>P.mode==='air'&&(P.wing||P.jetOn);
+function flyHint(jet){return(S.set.finv?'Geri çek: dal ve hızlan. İleri it: burnu kaldır':'İleri it: dal ve hızlan. Geri çek: burnu kaldır')+(jet?', yüksel':'. Yavaşlarsan stall olursun!')}
+function flyStep(dt,fr){
+ const kind=P.jetOn?'jet':'wing',v=P.vel.length();let o;
+ if(P.jetOn){if(P.flK!==kind){P.fl=ZFlight.startJet(v,P.vel.y);P.crs=null}flySteer(dt,fr,2,1);o=ZFlight.jet(P.fl,P.pit,dt)}
+ else{const sp=ZFlight.wingSpec(lvl('wingsuit'),own('wings'));if(P.flK!==kind){P.fl=ZFlight.startWing(v,P.vel.y,sp);P.crs=null}
+  const was=P.fl.st;flySteer(dt,fr,1.7,P.flC||1);o=ZFlight.wing(P.fl,P.pit,P.turn,dt,sp);P.fl.sp=sp;
+  if(P.fl.st&&!was){shake=.35;beep(110,.5,'sawtooth',.07);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+  else if(was&&!P.fl.st)beep(620,.12,'triangle');
+  if(o.warn){shake=Math.max(shake,.06);if((P.wrnT=(P.wrnT||0)-dt)<=0){P.wrnT=.32;beep(880,.09,'square',.04)}}else P.wrnT=0}
+ P.flK=kind;P.flC=o.ctl;P.flW=o.warn;
+ if(P.crs==null)P.crs=Math.hypot(P.vel.x,P.vel.z)>3?Math.atan2(P.vel.z,P.vel.x):P.h;P.crs+=angDiff(P.h,P.crs)*(1-Math.exp(-dt*3.5));
+ P.drift=(P.drift||0)+((P.wind>0?P.windDir*2.6:0)-(P.drift||0))*Math.min(1,dt*2);
+ P.vel.set(Math.cos(P.crs)*o.h-Math.sin(P.h)*P.drift,o.y,Math.sin(P.crs)*o.h+Math.cos(P.h)*P.drift)}
+// rüzgâr uğultusu: hızla artar
+let wnd=null;function windNoise(v){try{if(!ac)return;if(!wnd){if(v<=0)return;const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*.96+(Math.random()*2-1)*.04;d[i]=l*6}const q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();q.buffer=b;q.loop=true;f.type='lowpass';g.gain.value=0;q.connect(f);f.connect(g);g.connect(audioOut());q.start();wnd={f,g}}
+  audioOut();const k=Math.max(0,Math.min(1,(v-7)/24));wnd.g.gain.setTargetAtTime(k*k*.3,ac.currentTime,.12);wnd.f.frequency.setTargetAtTime(250+k*1500,ac.currentTime,.12)}catch(e){}}
+let flyShow=false,flyKey='';
+function flyHUD(dt){const on=running&&!paused&&flying()&&!!P.fl,el=$('flt');if(on!==flyShow){flyShow=on;el.classList.toggle('show',on);document.body.classList.toggle('ucus',on)}
+ windNoise(on?P.fl.V:0);const base=innerWidth<innerHeight?72:60,tf=base+(on?Math.max(0,Math.min(16,(P.fl.V-13)*.85)):0);if(Math.abs(camera.fov-tf)>.05){camera.fov+=(tf-camera.fov)*(1-Math.exp(-dt*4));camera.updateProjectionMatrix()}
+ if(!on)return;const f=P.fl,sp=f.sp&&P.wing?f.sp:null,vm=sp?sp.vmax:28,st=f.st?2:P.flW?1:0,key=[Math.round(f.V*3.6),Math.round(P.vel.y),Math.round(f.g*30),st,P.wing].join();if(key===flyKey)return;flyKey=key;
+ $('flv').textContent=Math.round(f.V*3.6);$('fly').textContent=(P.vel.y>.5?'▲ ':P.vel.y<-.5?'▼ ':'')+Math.abs(Math.round(P.vel.y))+' m/s';$('flb').style.width=Math.min(100,f.V/vm*100)+'%';$('fls').style.width=sp?sp.stall/vm*100+'%':'0';$('fln').style.transform='rotate('+(-f.g*57.3).toFixed(0)+'deg)';
+ el.className='show'+(st===2?' stall':st?' warn':'');$('flm').textContent=st===2?'STALL! Burun düşüyor, hız topla':st?'Hız düşüyor, burnu eğ':''}
+function joyMap(dt){if(!flying()){P.turn=0;P.pit=0;P.flK='';P.fl=null;P.flC=1;P.flW=false}if(!JOY.en)return;const free=P.mode==='ground'||P.mode==='swim'||(P.mode==='air'&&!P.chute&&!P.wing&&!P.jetOn);
  if(JOY.on&&!free){K.up=JOY.y>.35;K.down=JOY.y<-.35;K.left=JOY.x<-.38;K.right=JOY.x>.38;joyK=true;if(!CAM.ptrs.size&&P.mode!=='tree')CAM.yaw*=Math.exp(-dt*3)}
  else if(joyK){joyK=false;K.up=K.down=K.left=K.right=false}
  if(P.mode!==P.jm){P.jm=P.mode;if(P.mode==='tree'||P.mode==='drive'){CAM.yaw=0;camOffUI()}}}
@@ -2092,11 +2116,9 @@ function step(dt){
   const big=S.up.chute,py0=P.pos.y;
   if(P.jetOn){
    P.fuel-=dt;if(P.fuel<=0){P.fuel=0;P.jetOn=false;toast('Jet yakıtı bitti! Paraşüt ya da wingsuit aç')}
-   P.vel.y+=((K.up?7:3.5)-P.vel.y)*Math.min(1,dt*2.5);if(!fr){if(K.left)P.h-=2*dt;if(K.right)P.h+=2*dt}
-   const js=K.up?9:3,k=Math.min(1,dt*2);P.vel.x+=(Math.cos(P.h)*js-P.vel.x)*k;P.vel.z+=(Math.sin(P.h)*js-P.vel.z)*k;if(Math.random()<.5)puff(P.pos.clone().add(new V3(-Math.cos(P.h)*.3,.3,-Math.sin(P.h)*.3)),.2,-2);
+   if(P.jetOn){flyStep(dt,fr);if(Math.random()<(P.pit>.25?.06:.5))puff(P.pos.clone().add(new V3(-Math.cos(P.h)*.3,.3,-Math.sin(P.h)*.3)),.2,-2)}
   }else if(P.wing){
-   const gw=own('wings'),fall0=gw?-1.6:-3.4;wingSteer(dt,fr);const fall=fall0+(-7-fall0)*P.diveK,spd=(15+7*P.diveK)*(1+.06*(lvl('wingsuit')-1))*(gw?1.15:1);P.vel.y+=(fall-P.vel.y)*Math.min(1,dt*2);
-   const k=1-Math.exp(-dt*2.2);P.vel.x+=(Math.cos(P.h)*spd-P.vel.x)*k;P.vel.z+=(Math.sin(P.h)*spd-P.vel.z)*k;
+   flyStep(dt,fr);
   }else if(P.chute){
    P.chuteK=Math.min(1,P.chuteK+dt*3);P.vel.y+=(-(2.3-.5*big)-P.vel.y)*Math.min(1,dt*3);
    if(!fr){if(K.left)P.h-=1.8*dt;if(K.right)P.h+=1.8*dt}
@@ -2108,7 +2130,8 @@ function step(dt){
     else if(!fr){const c=(K.right?1:0)-(K.left?1:0);P.vel.x+=-Math.sin(P.h)*c*6*dt;P.vel.z+=Math.cos(P.h)*c*6*dt;if(K.up){P.vel.x+=Math.cos(P.h)*5*dt;P.vel.z+=Math.sin(P.h)*5*dt}}
    if(!PB.on&&Math.hypot(P.vel.x,P.vel.z)>.5)P.h+=angDiff(Math.atan2(P.vel.z,P.vel.x),P.h)*Math.min(1,dt*2);
   }
-  if(Z.wind&&P.wind>0){P.wind-=dt;P.vel.x+=-Math.sin(P.h)*P.windDir*5*dt;P.vel.z+=Math.cos(P.h)*P.windDir*5*dt}
+  if(Z.wind&&P.wind>0&&flying())P.wind-=dt;
+  else if(Z.wind&&P.wind>0){P.wind-=dt;P.vel.x+=-Math.sin(P.h)*P.windDir*5*dt;P.vel.z+=Math.cos(P.h)*P.windDir*5*dt}
   P.pos.addScaledVector(P.vel,dt);bossGateAir(py0);pushOut();
   // duraklara konma
   const hd=Math.hypot(P.pos.x,P.pos.z);
@@ -2253,6 +2276,7 @@ const HOW=[['🌳','Tırman','▲ basılı tut: tırman. ◀ ▶: gövdenin etra
  ['👑','Bölge canavarları','Her bölgenin sonunda bir canavar yolu kapatır. Kırmızı şeritten kaç, parlayan topu yakala, Fırlat! ile vur. Yenince geçit açılır ve ödül alırsın.'],
  ['🌊','Deniz','Köyün doğusundaki sahilden denize yürü. ▲ ile yüz, Dal ile dibe in ve incileri topla. Dalarken enerjin azalır.'],
  ['🎯','Paintball','Sahil kenarındaki sahaya git ya da Çanta > Paintball\'a ışınlan. Takımını ve silahını seç, giriş 250 altın. Rakip bayrağı kapıp kendi üssüne getir: 3 bayrak getiren kazanır. Ateş düğmesine basılı tut; bilgisayarda sahaya tıkla, fareyle nişan al, sol tuş ya da F ile ateş et.'],
+ ['🪂','Uçuş','Wingsuit ve jetpack\'te joysticki ileri itince kafa aşağı dalar, hızlanırsın. Geri çekince burnun kalkar, topladığın hızla yükselirsin. Wingsuit\'te motor yok: yükseldikçe yavaşlarsın, hız biterse stall olur ve burnun düşer. Hız toplayınca kumanda geri gelir. Yere inmeden önce burnunu kaldır, dalarak çakılırsan canın azalır.'],
  ['🏆','Arena ve görevler','Ağacın tepesinde Zirve Arenası: parkurlar, 1v1 yarış, hayatta kalma. Jetpack, wingsuit, kanca ve kalkan ZİRVE SHOP\'ta.'],
  ['⌨️','Klavye','W/↑ tırman ya da gaz · S/↓ fren/geri · A D/← →: dön · Boşluk ya da E: eylem · Q: al/bırak · J: jet · H: kanca · K: kalkan']];
 let howI=0;
@@ -2316,10 +2340,10 @@ function render(dt){
  else if(P.mode==='ride'){const a=P.ride?P.ride.a:0,t=performance.now()/1000;want.set(rocket.position.x+Math.cos(a)*9+Math.cos(a+1.57)*4,rocket.position.y+1.5,rocket.position.z+Math.sin(a)*9+Math.sin(a+1.57)*4);wantL.set(rocket.position.x,rocket.position.y+2.4,rocket.position.z)}
  else if(P.mode==='ex'){const t=performance.now()/1000,m=P.ex.m,a=-.35+Math.sin(t*.25)*.5;want.set(m.x-Math.cos(a)*4.3,1.9,m.z+Math.sin(a)*4.3);wantL.set(m.x,.4,m.z+.1)}
  else{const fx=Math.cos(P.h),fz=Math.sin(P.h),g=P.mode==='ground'||P.mode==='swim'||P.mode==='down'||(P.mode==='carried'&&P.pos.y<3);
-  want.set(P.pos.x-fx*(g?7:8.5),P.pos.y+(g?3:3.6),P.pos.z-fz*(g?7:8.5));wantL.set(P.pos.x+fx*4,P.pos.y+(g?1.6:.4),P.pos.z+fz*4);if(talkS&&!P.moving){const q=talkS,dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz)||1;if(d>1){const ux=dx/d,uz=dz/d;want.set(P.pos.x-ux*2.3-uz*1.25,P.pos.y+2.1,P.pos.z-uz*2.3+ux*1.25);wantL.set(q.x,1.35,q.z)}}}
- const fc=PB.on?PB.cam():applyFreeCam();const k=1-Math.exp(-dt*(PB.on?22:CAM.ptrs.size?16:P.mode==='tree'?9:P.mode==='ride'||P.mode==='drive'||P.wing?6.5:JOY.en&&JOY.on?9:4.5));camPos.lerp(want,k);camLook.lerp(wantL,k);{const my=P.mode==='swim'&&P.dv>.25?-5.7:.6;if(camPos.y<my)camPos.y=my}
+  want.set(P.pos.x-fx*(g?7:8.5),P.pos.y+(g?3:3.6),P.pos.z-fz*(g?7:8.5));wantL.set(P.pos.x+fx*4,P.pos.y+(g?1.6:.4),P.pos.z+fz*4);if(flying()&&P.fl){const q=P.fl.g*.72,c=Math.cos(q),n=Math.sin(q);want.set(P.pos.x-fx*8.8*c,P.pos.y-n*8.8+2.7,P.pos.z-fz*8.8*c);wantL.set(P.pos.x+fx*6*c,P.pos.y+n*6+.6,P.pos.z+fz*6*c)}if(talkS&&!P.moving){const q=talkS,dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz)||1;if(d>1){const ux=dx/d,uz=dz/d;want.set(P.pos.x-ux*2.3-uz*1.25,P.pos.y+2.1,P.pos.z-uz*2.3+ux*1.25);wantL.set(q.x,1.35,q.z)}}}
+ const fc=PB.on?PB.cam():applyFreeCam();const k=1-Math.exp(-dt*(PB.on?22:CAM.ptrs.size?16:P.mode==='tree'?9:P.mode==='ride'||P.mode==='drive'||P.wing||P.jetOn?6.5:JOY.en&&JOY.on?9:4.5));camPos.lerp(want,k);camLook.lerp(wantL,k);{const my=P.mode==='swim'&&P.dv>.25?-5.7:.6;if(camPos.y<my)camPos.y=my}
  camFin.copy(camPos);if(fc){let lo=0;camTmp.copy(camPos).sub(camPiv);const cln=camTmp.length();for(let i=1;i<=20;i++){const t=i/20;if(t*cln<.9){lo=t;continue}if(camBlocked(camPiv.x+camTmp.x*t,camPiv.y+camTmp.y*t,camPiv.z+camTmp.z*t))break;lo=t}if(lo<1)camFin.copy(camPiv).addScaledVector(camTmp,Math.max(.12,lo-.04))}
- let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*.4;sy=(Math.random()-.5)*.4}
+ flyHUD(dt);let sx=0,sy=0;if(shake>0){shake-=dt;sx=(Math.random()-.5)*.4;sy=(Math.random()-.5)*.4}
  camera.position.set(camFin.x+sx,camFin.y+sy,camFin.z);camera.lookAt(camLook);
  if(P.barber){const yw=player.rotation.y,fx=Math.sin(yw),fz=Math.cos(yw),land=innerWidth>innerHeight,sx2=land?Math.cos(yw)*.6:0,sz2=land?-Math.sin(yw)*.6:0;camera.position.set(player.position.x+fx*1.9+sx2,player.position.y+1.75,player.position.z+fz*1.7+sz2);camera.lookAt(player.position.x+sx2,player.position.y+(land?1.6:1.35),player.position.z+sz2)}
  sun.position.set(P.pos.x+18,P.pos.y+40,P.pos.z+22);sun.target.position.copy(P.pos);
@@ -2376,7 +2400,7 @@ function peersUpdate(dt){if(myBub.bub&&(myBub.bubT-=dt)<=0)dropBub(myBub);
   if(P.carry&&P.carry.kind==='peer'&&peersMap.get(P.carry.peer)===o){o.m.position.copy(player.position).y+=1.42;o.m.rotation.y=player.rotation.y}
   if(!o.chk&&pr.chk){o.chk=makeChicken();o.chk.scale.setScalar(.9);o.m.add(o.chk);o.chk.position.set(0,1.0,.38)}if(o.chk)o.chk.visible=!!pr.chk;
   {const pl=Array.isArray(pr.pets)?pr.pets.slice(0,2).filter(x=>Array.isArray(x)&&PETDEF[x[0]]).map(x=>[x[0],x[1]?1:0]):[];const pk=JSON.stringify(pl);if(pk!==o.pk){(o.pms||[]).forEach(m=>world.remove(m));o.pk=pk;o.pms=pl.map((x,i)=>{const m=makePetModel(x[0],x[1]);m.userData.slot=i;m.position.copy(o.m.position);world.add(m);return m})}if(cd<110)(o.pms||[]).forEach(m=>petFollow(m,o.m.position,o.m.rotation.y,dt,t,pr.md));
-   const cs={};if(pr.cos&&typeof pr.cos==='object'){['head','face','back','aura'].forEach(sl=>{const v=pr.cos[sl];if(COS.some(c=>c.id===v&&c.slot===sl))cs[sl]=v})}const ck=JSON.stringify(cs);if(u.cosKey!==ck){if(!u.jet)addFlyGear(o.m);applyCos(u,cs)}if(u.jet){u.jet.visible=!!pr.jt;u.jetFl.visible=!!pr.jt}}
+   const cs={};if(pr.cos&&typeof pr.cos==='object'){['head','face','back','aura'].forEach(sl=>{const v=pr.cos[sl];if(COS.some(c=>c.id===v&&c.slot===sl))cs[sl]=v})}const ck=JSON.stringify(cs);if(u.cosKey!==ck){if(!u.jet)addFlyGear(o.m);applyCos(u,cs)}if(u.jet){u.jet.visible=!!pr.jt;u.jetFl.visible=!!pr.jt;u.ws.visible=pr.wg===1&&pr.md==='air';u.gw.visible=pr.wg===2&&pr.md==='air'}}
   {const vt=['car','bike','horse'].includes(pr.vh)?pr.vh:null;if(vt!==o.vt){if(o.vm){o.m.remove(o.vm);o.vm=null}o.vt=vt;if(vt){const col=typeof pr.vc==='number'?pr.vc&0xffffff:0xa8d4ee;o.vm=vt==='car'?makeCar(col):vt==='bike'?makeBike(col):makeHorse(col);const sp=o.vm.userData.seat;o.vm.position.set(-sp.x,-(sp.y-(.86-.45)),-sp.z);o.m.add(o.vm)}}
    if(o.vm){o.vv=o.vv||{type:vt,m:o.vm};const vv=o.vv;vv.type=vt;vv.m=o.vm;vv.speed=typeof pr.vs==='number'&&isFinite(pr.vs)?pr.vs:o.spd;vv.sa=typeof pr.va==='number'&&isFinite(pr.va)?Math.max(-.6,Math.min(.6,pr.va)):0;vv.steer=vv.sa/.45;vv.brake=!!(pr.vf&1);vv.rev=!!(pr.vf&2);vehAnim(vv,dt);sr(lm.legL.hp,-1.3,0,vt==='horse'?-.55:-.08);sr(lm.legR.hp,-1.3,0,vt==='horse'?.55:.08);sr(lm.legL.kn,1.3,0,0);sr(lm.legR.kn,1.3,0,0);sr(lm.armL.sh,1.25,0,0);sr(lm.armR.sh,1.25,0,0);continue}}
   if(pr.md==='down'){o.m.rotation.x=-Math.PI/2;o.m.position.y=pr.y+.18;sr(u.body,0,0,0);sr(u.head,0,.6,0);sr(lm.armL.sh,2.2,0,.9);sr(lm.armR.sh,2.6,0,-.7);sr(lm.armL.el,.4,0,0);sr(lm.armR.el,.2,0,0);sr(lm.legL.hp,-.2,0,-.3);sr(lm.legR.hp,-.5,0,.2);sr(lm.legL.kn,.3,0,0);sr(lm.legR.kn,.8,0,0)}
@@ -2386,7 +2410,8 @@ function peersUpdate(dt){if(myBub.bub&&(myBub.bubT-=dt)<=0)dropBub(myBub);
    [['legL',-s,-.36],['legR',s,.36]].forEach(([n,x,z])=>{const th=-1-.45*x;sr(lm[n].hp,th,0,z);sr(lm[n].kn,-.2-th,0,0)})}
   else if(pr.md==='swim'){const f=o.spd>.6;o.ph+=dt*(f?6:3);const s=o.ph;sr(u.body,0,0,0);sr(u.head,f?-.7:0,0,0);sr(lm.armL.sh,f?1.6+Math.sin(s)*1.4:1.75,0,f?.1:.9);sr(lm.armR.sh,f?1.6-Math.sin(s)*1.4:1.75,0,f?-.1:-.9);sr(lm.legL.hp,Math.sin(s*2)*.3,0,0);sr(lm.legR.hp,-Math.sin(s*2)*.3,0,0)}
   else if(pr.md==='air'||pr.md==='ride'){sr(u.body,.05,0,0);sr(u.head,-.25,0,0);sr(lm.armL.sh,.1,0,.32);sr(lm.armR.sh,.1,0,-.32);sr(lm.armL.el,.15,0,0);sr(lm.armR.el,.15,0,0);
-   sr(lm.legL.hp,-.2+Math.sin(t*2)*.2,0,-.05);sr(lm.legR.hp,-.2-Math.sin(t*2)*.2,0,.05);sr(lm.legL.kn,.4,0,0);sr(lm.legR.kn,.4,0,0)}
+   sr(lm.legL.hp,-.2+Math.sin(t*2)*.2,0,-.05);sr(lm.legR.hp,-.2-Math.sin(t*2)*.2,0,.05);sr(lm.legL.kn,.4,0,0);sr(lm.legR.kn,.4,0,0);
+   if(pr.wg||pr.jt){const nx=typeof pr.px==='number'&&isFinite(pr.px)?pr.px:pr.wg?1.5:.3,nz=typeof pr.pz==='number'&&isFinite(pr.pz)?pr.pz:0;o.rx=(o.rx||0)+(nx-(o.rx||0))*(1-Math.exp(-dt*9));o.rz=(o.rz||0)+(nz-(o.rz||0))*(1-Math.exp(-dt*9));o.m.rotation.x=o.rx;o.m.rotation.z=o.rz;if(pr.wg===1){sr(u.head,-.8,0,0);sr(lm.armL.sh,Math.PI-.05,0,.55);sr(lm.armR.sh,Math.PI+.05,0,-.55);sr(lm.armL.el,0,0,0);sr(lm.armR.el,0,0,0);sr(lm.legL.hp,0,0,-.28);sr(lm.legR.hp,0,0,.28);sr(lm.legL.kn,0,0,0);sr(lm.legR.kn,0,0,0)}}else o.rx=o.rz=0}
   else{const mv=o.spd>.6;if(mv)o.ph+=dt*10;const s=Math.sin(o.ph),c=Math.cos(o.ph);sr(u.body,mv?.16:0,0,0);sr(u.head,0,mv?0:Math.sin(t*.4)*.3,0);
    sr(lm.armL.sh,Math.PI+(mv?s*.75:-.05),0,.1);sr(lm.armR.sh,Math.PI-(mv?s*.75:-.05),0,-.1);sr(lm.armL.el,mv?-.9:-.15,0,0);sr(lm.armR.el,mv?-.9:-.15,0,0);
    sr(lm.legL.hp,mv?-s*.75:0,0,-.03);sr(lm.legR.hp,mv?s*.75:0,0,.03);sr(lm.legL.kn,mv?Math.max(0,-c)*1.1+.1:.04,0,0);sr(lm.legR.kn,mv?Math.max(0,c)*1.1+.1:.04,0,0);if(o.gun)PB.arms(lm)}
@@ -2396,7 +2421,7 @@ let presT=0;
 function sendPresence(dt){
  if(!room)return;presT-=dt;if(presT>0)return;presT=.1;
  const f=v=>Math.round(v*100)/100;
- room.presence({x:f(player.position.x),y:f(player.position.y),z:f(player.position.z),ry:f(player.rotation.y),md:PB.on&&PB.dead?'down':P.mode,st:P.mode==='tree'&&P.atStop>=0&&!P.climbing?1:0,ch:P.mode==='air'&&P.chute?1:0,ph:f(P.phase%100),sc:PB.on?PB.color():shirt().col,...(PB.pres?PB.pres():{}),pets:S.act.map(u=>{const pi=S.petInv.find(q=>q.u===u);return pi?[pi.id,pi.sh]:null}).filter(Boolean),cos:S.cos,jt:P.jetOn?1:0,wg:P.wing?1:0,vh:P.mode==='drive'?P.veh.type:null,vc:P.mode==='drive'?P.veh.m.userData.col:null,vs:P.mode==='drive'?f(P.veh.speed):0,vf:P.mode==='drive'?(P.veh.brake?1:0)+(P.veh.rev?2:0):0,va:P.mode==='drive'?f(P.veh.sa||0):0,hs:S.hair.s,hc:S.hair.c,cr:P.mode==='carried'?1:0,carry:P.carry&&P.carry.kind==='peer'?{to:P.carry.peer,t:P.carry.t}:null,kick:P.kickTo||null,esc:P.escT||null,chk:P.carry&&P.carry.kind==='chicken'?1:0,k:Math.round(S.kas),n:cleanName(S.nick),lv:S.lvl||1,ti:S.title||null,best:S.best||0}).catch(()=>{});
+ room.presence({x:f(player.position.x),y:f(player.position.y),z:f(player.position.z),ry:f(player.rotation.y),md:PB.on&&PB.dead?'down':P.mode,st:P.mode==='tree'&&P.atStop>=0&&!P.climbing?1:0,ch:P.mode==='air'&&P.chute?1:0,ph:f(P.phase%100),sc:PB.on?PB.color():shirt().col,...(PB.pres?PB.pres():{}),pets:S.act.map(u=>{const pi=S.petInv.find(q=>q.u===u);return pi?[pi.id,pi.sh]:null}).filter(Boolean),cos:S.cos,jt:P.jetOn?1:0,wg:P.wing?(own('wings')?2:1):0,px:flying()?f(player.rotation.x):null,pz:flying()?f(player.rotation.z):null,vh:P.mode==='drive'?P.veh.type:null,vc:P.mode==='drive'?P.veh.m.userData.col:null,vs:P.mode==='drive'?f(P.veh.speed):0,vf:P.mode==='drive'?(P.veh.brake?1:0)+(P.veh.rev?2:0):0,va:P.mode==='drive'?f(P.veh.sa||0):0,hs:S.hair.s,hc:S.hair.c,cr:P.mode==='carried'?1:0,carry:P.carry&&P.carry.kind==='peer'?{to:P.carry.peer,t:P.carry.t}:null,kick:P.kickTo||null,esc:P.escT||null,chk:P.carry&&P.carry.kind==='chicken'?1:0,k:Math.round(S.kas),n:cleanName(S.nick),lv:S.lvl||1,ti:S.title||null,best:S.best||0}).catch(()=>{});
 }
 // ---------- taşıma, bayılma, tekme ----------
 function poseSit(u,lm,t){sr(u.body,0,0,Math.sin(t*2)*.05);sr(u.head,-.1,Math.sin(t*.8)*.4,0);sr(lm.armL.sh,.4+Math.sin(t*6)*.3,0,.6);sr(lm.armR.sh,.4-Math.sin(t*6)*.3,0,-.6);sr(lm.armL.el,.3,0,0);sr(lm.armR.el,.3,0,0);
@@ -2817,6 +2842,6 @@ try{if(hot&&hot.ready)hot.ready(d=>{if(!running&&d&&typeof d.coins==='number'){S
 setInterval(()=>{if(running)save()},5000);
 addEventListener('pagehide',()=>{if(running)save()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)save()});
 // modüllerin kullandığı köprü
-window.ZT={$,P,K,H,JOY,ZONES,peersMap,onPanel,toast,beep,pop,sparkle,save,syncPeers,cleanName,bubble,applyLooks,updHUD,lobbyInfo,openPanel,closeLP,start:startGame,camera,renderer,CAM,step,world,player,OBST,makePlayer,nameSprite,shadowAll,signTex,sr,syncPose:v=>{PK=v},want,wantL,camPiv,camPos,camLook,placePlayer,releaseKeys,angDiff,dismount,dropCarry,setPaused(v){paused=v;if(!v)last=performance.now()},
+window.ZT={$,P,K,H,JOY,ZONES,peersMap,onPanel,toast,beep,pop,sparkle,save,syncPeers,cleanName,bubble,applyLooks,updHUD,lobbyInfo,openPanel,closeLP,start:startGame,camera,renderer,CAM,step,render,flying,world,player,OBST,makePlayer,nameSprite,shadowAll,signTex,sr,syncPose:v=>{PK=v},want,wantL,camPiv,camPos,camLook,placePlayer,releaseKeys,angDiff,dismount,dropCarry,setPaused(v){paused=v;if(!v)last=performance.now()},
  get S(){return S},get room(){return room},set room(r){room=r},get running(){return running},get paused(){return paused},titleOf:()=>''};
 }

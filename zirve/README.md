@@ -12,6 +12,7 @@ Tarayıcıda oynanan, çok oyunculu 3B tırmanma oyunu. Derleme adımı yok; Git
 | `js/progress.js` | Seviye, yetenekler, başarımlar, unvanlar |
 | `js/lobby.js` | Oda ve sohbet arayüzü |
 | `js/paintball.js` | Paintball: saha, silahlar, robotlar, hakemlik, skor |
+| `js/flight.js` | Wingsuit ve jetpack uçuş fiziği (dalış, yükseliş, stall) |
 | `js/controls.js` | Joystick, koşma, kontrol ayarları |
 | `js/vendor/` | three.js r128, mqtt.js |
 

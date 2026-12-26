@@ -4,7 +4,7 @@
 (()=>{
 'use strict';
 const ROOT='zirvetirmanis/v2/',URLS=window.ZNET_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
-const FAST=['x','y','z','ry','md','st','ch','ph','vs','va','vf','jt','wg','bt'],MAX_PEERS=24;
+const FAST=['x','y','z','ry','md','st','ch','ph','vs','va','vf','jt','wg','bt','px','pz'],MAX_PEERS=24;
 const enc=new TextEncoder(),dec=new TextDecoder();
 const hexs=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>(x%36).toString(36)).join('');
